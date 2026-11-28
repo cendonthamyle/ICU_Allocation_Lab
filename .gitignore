@@ -7,3 +7,6 @@ __pycache__/
 
 # Arquivos do macOS
 .DS_Store
+
+# PDF local de estudo (gerado fora do versionamento)
+Explicacao_Allocation_Pessoa1.pdf
