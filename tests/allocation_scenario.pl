@@ -17,6 +17,7 @@ isolation_bed(ward2).
 shift(1).
 shift(2).
 shift(3).
+shift(4).
 
 active_policy(with_reservation).
 
@@ -80,3 +81,17 @@ priority(henry, high).
 0.5::requests_icu(henry, 3).
 arrival(grace, 3, 1).
 arrival(henry, 3, 2).
+
+% Shift 4 (no double bed per patient):
+% - grace and henry do not stay in shift 4, freeing icu1; alice stays in icu2 and also emits
+%   requests_ward(alice, 4) while ward1 is free -> must keep only icu2 (no second bed, no transfer).
+% - ivan (standard) independently requests ICU (0.5) and ward (0.5) while both icu1 and ward1
+%   are free -> gets icu1 (0.5), or ward1 only when he does not request ICU (0.25), never both.
+stays_in_bed(alice, 4).
+requests_ward(alice, 4).
+arrival(alice, 4, 1).
+
+priority(ivan, standard).
+0.5::requests_icu(ivan, 4).
+0.5::requests_ward(ivan, 4).
+arrival(ivan, 4, 2).

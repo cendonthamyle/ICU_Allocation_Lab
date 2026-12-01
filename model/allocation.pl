@@ -25,12 +25,13 @@
 %   prevented_by_reservation(Policy, Patient, Shift).
 %
 % Outputs provided by this module:
-%   candidate_bed(Patient, Bed, Shift).        % free & compatible at decision moment
+%   candidate_bed(Patient, Bed, Shift).        % free & compatible at decision moment (unhoused patient)
 %   occupies_icu(Patient, Bed, Shift).         % patient occupies ICU bed in shift
 %   occupies_ward(Patient, Bed, Shift).        % patient occupies ward bed in shift
 %   transferred(Patient, Shift, Reason).       % Reason: reservation | isolation | capacity
 %   high_priority_without_icu(Shift).          % true if high-priority ICU requester transferred
-%   double_occupancy(Bed, Shift).              % safety check (should never hold)
+%   double_occupancy(Bed, Shift).              % safety check: two patients in same bed (should never hold)
+%   patient_double_occupancy(Patient, Shift).  % safety check: one patient in two beds (should never hold)
 
 :- use_module(library(lists)).
 
@@ -129,7 +130,7 @@ ordered_requests(Shift, Ordered) :-
     sort(Raw, Ordered).
 
 % ===========================================================================
-% Step 5: Sequential allocation (no double occupancy) + policy integration
+% Step 5: Sequential allocation (unique bed and patient) + policy integration
 % ===========================================================================
 
 shift_trace(Policy, Shift, OccPairsOut, Outcomes) :-
@@ -212,17 +213,29 @@ ward_preference_score(Patient, Bed, 0) :-
     needs_isolation(Patient),
     isolation_bed(Bed).
 
+patient_has_bed(Patient, [Patient-_ | _]).
+patient_has_bed(Patient, [Other-_ | Rest]) :-
+    Other \= Patient,
+    patient_has_bed(Patient, Rest).
+
+% Never allocate a second bed if the patient already occupies one in this shift.
+decide_patient(_, Patient, _, _, BedsIn, already_allocated, BedsIn, PairsIn, PairsIn) :-
+    patient_has_bed(Patient, PairsIn).
+
 decide_patient(Policy, Patient, Shift, Unit, BedsIn, allocated(Bed), [Bed | BedsIn], PairsIn, [Patient-Bed | PairsIn]) :-
+    \+ patient_has_bed(Patient, PairsIn),
     preferred_bed(Policy, Patient, Shift, Unit, BedsIn, Bed).
 
 decide_patient(Policy, Patient, Shift, Unit, BedsIn, unallocated, BedsIn, PairsIn, PairsIn) :-
+    \+ patient_has_bed(Patient, PairsIn),
     \+ preferred_bed(Policy, Patient, Shift, Unit, BedsIn, _).
 
 % Expose candidate_bed/3 required by model/policies.pl without circular dependency.
 candidate_bed(Patient, Bed, Shift) :-
     active_policy(Policy),
     shift_trace(Policy, Shift, _, Outcomes),
-    member(outcome(Patient, Unit, BedsIn, _), Outcomes),
+    member(outcome(Patient, Unit, BedsIn, Decision), Outcomes),
+    Decision \= already_allocated,
     bed_type(Bed, Unit),
     \+ member(Bed, BedsIn),
     compatible_bed(Patient, Bed).
@@ -287,3 +300,8 @@ double_occupancy(Bed, Shift) :-
     occupied_at_end(Shift, P1, Bed),
     occupied_at_end(Shift, P2, Bed),
     P1 \= P2.
+
+patient_double_occupancy(Patient, Shift) :-
+    occupied_at_end(Shift, Patient, Bed1),
+    occupied_at_end(Shift, Patient, Bed2),
+    Bed1 \= Bed2.
