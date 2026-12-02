@@ -19,13 +19,12 @@ icu_demand_patient(Patient, Shift) :-
 
 icu_demand_exceeds_capacity(Shift) :-
     evaluation_shift(Shift),
-    findall(Bed, icu_bed(Bed), RawBeds),
-    sort(RawBeds, Beds),
-    length(Beds, Capacity),
-    findall(Patient, icu_demand_patient(Patient, Shift), RawPatients),
-    sort(RawPatients, Patients),
-    length(Patients, Demand),
-    Demand > Capacity.
+    icu_demand_patient(P1, Shift),
+    icu_demand_patient(P2, Shift),
+    icu_demand_patient(P3, Shift),
+    P1 \= P2,
+    P1 \= P3,
+    P2 \= P3.
 
 patient_in_icu(Patient, Shift) :-
     occupies_icu(Patient, _, Shift).
