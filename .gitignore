@@ -4,6 +4,22 @@
 # Cache do Python
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Dados e artefatos locais da extração
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/parametros_uti.pl
+
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+.netrc
+.wgetrc
 
 # Arquivos do macOS
 .DS_Store
+
+# PDF local de estudo (gerado fora do versionamento)
+Explicacao_Allocation_Pessoa1.pdf
