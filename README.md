@@ -1,9 +1,5 @@
 # ICU Allocation Lab
 
-## Pessoa 2 — Evolução probabilística
-
-A evolução fornece a solicitação de UTI no turno de chegada e calcula permanência, saída e liberação de leito nas fronteiras dos turnos. A alocação recebe esses desfechos junto com a ocupação anterior e aplica as regras de capacidade, isolamento, prioridade e reserva. O guia de estudo descreve as fórmulas, os contratos da equipe e um exemplo de três turnos. [Guia da Pessoa 2](docs/PESSOA_2.md)
-
 ### Executar
 
 Use Python 3.11 ou mais recente. Para montar o ambiente virtual em uma cópia nova, execute os comandos abaixo na raiz do repositório.
